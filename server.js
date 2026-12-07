@@ -341,23 +341,23 @@ const UPDATE_MAX_MS = 45 * 60 * 1000;  // 45 min
 
 // Initial random ranges (used when a product first appears or after a reset)
 const DEFAULT_RANGES = {
-  account: [50, 200],
-  giftcard: [10, 80],
-  live: [30, 300],
+  account: [6, 22],
+  giftcard: [2, 9],
+  live: [4, 28],
 };
 
 // Per-update delta magnitude (gentle changes so it feels natural)
 const DELTA_RANGE = {
-  account: [-3, 3],
-  giftcard: [-3, 3],
-  live: [-4, 4],
+  account: [-2, 2],
+  giftcard: [-1, 1],
+  live: [-2, 2],
 };
 
 // Hard floor/ceiling to keep values reasonable over time
 const HARD_LIMITS = {
-  account: [0, 9999],
-  giftcard: [0, 9999],
-  live: [0, 9999],
+  account: [0, 30],
+  giftcard: [0, 12],
+  live: [0, 35],
 };
 
 // ---------- Utilities ----------
@@ -459,6 +459,20 @@ function normalizeCurrencyProduct(p) {
 }
 
 function normalizeLiveProduct(p) {
+  // Methods are digital guides: never run out
+  if (p.group === "Method") {
+    return {
+      id: String(p.id),
+      name: String(p.name || "Product"),
+      group: p.group,
+      price: p.price != null ? Number(p.price) : 0,
+      currency: p.currency ? String(p.currency).toUpperCase() : null,
+      stockType: "unlimited",
+      unlimited: true,
+      stock: { live: null, total: null },
+      liveStock: null,
+    };
+  }
   const s = ensureStock(p, "live").stock;
   const live = Math.max(0, Number(s.live || 0));
 
